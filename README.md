@@ -1,50 +1,116 @@
-# Welcome to your Expo app 👋
+# Tactology Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native app built with Expo SDK 54 and Expo Router.
 
-## Get started
+## How to Run
 
-1. Install dependencies
+### Prerequisites
+- Bun
+- Expo Go on a device, or iOS Simulator / Android Emulator
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### Install dependencies
 
 ```bash
-npm run reset-project
+bun install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Start the app
 
-## Learn more
+```bash
+bun start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Then in the Expo terminal:
+- `i` for iOS Simulator
+- `a` for Android Emulator
+- `w` for web
+- or scan the QR code with Expo Go
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Useful commands
 
-## Join the community
+```bash
+bun run ios
+bun run android
+bun run web
+bun run lint
+```
 
-Join our community of developers creating universal apps.
+If you hit stale Metro cache issues:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+bunx expo start --clear
+```
+
+## Libraries Used
+
+Core:
+- `expo`, `react`, `react-native`
+- `expo-router` (file-based navigation)
+- `expo-status-bar`, `expo-splash-screen`
+
+UI and interaction:
+- `@expo/vector-icons`
+- `react-native-gesture-handler`
+- `react-native-reanimated`
+- `react-native-worklets`
+- `react-native-safe-area-context`
+- `react-native-screens`
+- `@gorhom/bottom-sheet`
+
+State and data:
+- `zustand` (app state)
+- `date-fns` (date formatting/logic)
+- `@faker-js/faker` (typed mock data generation)
+
+Tooling:
+- TypeScript
+- ESLint (`eslint-config-expo`)
+
+## Architectural Decisions
+
+### 1. Expo Router for navigation
+- Routing lives in `app/`.
+- Root layout is `app/_layout.tsx`.
+- `app/index.tsx` redirects directly to `/(tabs)/home`.
+- Primary app navigation uses tab routes in `app/(tabs)/`:
+  - `home`
+  - `schedule`
+  - `publications`
+  - `profile`
+
+### 2. Screen-to-route separation
+- Route files are lightweight wrappers.
+- Screen implementation is in `src/screens/*`.
+- Reusable UI lives in `src/components/*`.
+
+### 3. Zustand for feature stores
+- `src/store/scheduleStore.ts` handles schedule filters, selected shift, and loading/error state.
+- `src/store/publicationsStore.ts` handles publication list, search query, and loading/error state.
+
+### 4. Service layer abstraction
+- API calls are isolated in `src/services/api.ts`.
+- App is currently configured to use local mock data (`USE_MOCK = true`).
+
+### 5. Typed mock data strategy
+- `src/data/mockData.ts` generates deterministic fixtures with `faker.seed(2026)`.
+- Shared contracts are defined in `src/types/index.ts`.
+
+## Implementation Notes
+
+- Authentication/OTP flow has been removed from routing.
+- Schedule details use `@gorhom/bottom-sheet` in `src/components/modals/ShiftDetailModal.tsx`.
+- Reanimated/worklets are pinned for runtime compatibility:
+  - `react-native-reanimated`: `4.1.1`
+  - `react-native-worklets`: `0.5.1`
+- The app runs without a backend because mocks are enabled.
+
+## Project Structure
+
+- `app/` Expo Router route tree
+- `src/screens/` screen implementations
+- `src/components/` reusable components
+- `src/store/` Zustand stores
+- `src/services/` API layer
+- `src/data/` Faker mock data
+- `src/constants/` design tokens
+- `src/types/` shared TypeScript types
